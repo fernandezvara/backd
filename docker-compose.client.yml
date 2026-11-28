@@ -13,6 +13,10 @@ name: backd-${CLIENT:-client}-test
 services:
   mongo:
     image: docker.io/library/mongo:8.2
+    # MongoDB keeps a file open per collection and index, and crashes when it
+    # runs out; some Docker installs give containers only 1024.
+    ulimits:
+      nofile: {soft: 64000, hard: 64000}
     # A single-node replica set, initiated by the health check.
     command: ["--replSet", "rs0", "--bind_ip_all"]
     healthcheck:

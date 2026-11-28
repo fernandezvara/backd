@@ -67,6 +67,10 @@ The template's `compose.yaml` already gives you this out of the box — released
 services:
   mongo:
     image: docker.io/library/mongo:8.2
+    # MongoDB keeps a file open per collection and index, and crashes when it
+    # runs out; some Docker installs give containers only 1024.
+    ulimits:
+      nofile: {soft: 64000, hard: 64000}
     command: ["--replSet", "rs0", "--bind_ip_all"]
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status() } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}) } if (!db.hello().isWritablePrimary) quit(1)"]

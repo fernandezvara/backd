@@ -4,6 +4,12 @@ All notable changes to `backd` and to its JavaScript client `backd-js`, which ar
 
 Until a stable release is declared, a minor release may have breaking changes; they are listed first.
 
+## Unreleased
+
+### Fixed
+
+- **MongoDB in the compose files no longer runs out of open files.** Some Docker installs give containers a limit of 1024; MongoDB keeps a file open per collection and index, so provisioning a configuration with many of them crashed it (`connection closed unexpectedly ... EOF`). Every compose file now sets `nofile` to 64000: the project template, the tutorial, the production reference and the development and test stacks. **What to do** if your project already has a `compose.yaml`: add `ulimits: {nofile: {soft: 64000, hard: 64000}}` to its `mongo` service.
+
 ## 0.9.14
 
 The **account-security** release: the verification link takes the account's password, proving a mailbox ends what a squatter set on an unverified account, and a batch sees the app configuration. Also `backd template project` writes the project's `.env`.
