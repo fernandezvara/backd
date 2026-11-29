@@ -4,9 +4,24 @@ All notable changes to `backd` and to its JavaScript client `backd-js`, which ar
 
 Until a stable release is declared, a minor release may have breaking changes; they are listed first.
 
-## Unreleased
+## 0.9.15
+
+The **admin UI** release: a new look with a sidebar, pages that show every part of the configuration, and the source of each function. The admin API gains two read-only routes for them, and the compose files raise MongoDB's open-file limit.
+
+### Added
+
+- **A redesigned admin UI.** A sidebar that collapses (a drawer on narrow screens) replaces the menus along the top, with a search (`Ctrl`/`⌘` + `K`) for pages, collections and functions. New pages for security, compliance and app configuration. Data is listed as cards by database; a collection has the tabs *Records*, *Schema*, *Rules*, *Triggers*, *Checks* and *API* (client snippets), and a document the tabs *Form*, *JSON*, *Files* and *History*. Functions are a filterable table, each with its own page: code, invocations, settings and what uses it. *Configuration* adds a map of how people sign in, a browser of the files the server loaded, and the backup commands and API files. The accent colour is chosen with the language and theme on the *Account* page, the records of a versioned collection show their schema version, and the sign-in page shows the build's version.
+- **`GET /_admin/functions/{database}/{name}/source`**: a function's code, read-only, with the shared modules it imports, `deno.json`, its dependencies and whether the running bundle was built from these files. It needs the `functions` area (read is enough) and never holds secrets. In `backd-js`: `admin.functionSource('main/refund')`.
+- **`GET /_admin/config/files`**: the files of the realm's configuration with their text. It needs the `config` area (read is enough); `realm.yaml` comes without content for a caller who may not read users. In `backd-js`: `admin.configFiles()`.
+- **`GET /_admin/config` shows the settings it left out**: strategies, providers (secrets named, never shown), passkeys, TOTP, magic links, consents, compliance, rate limits, triggers, realtime and the other sections, with their defaults.
+
+### Changed
+
+- **The admin UI no longer prepares configuration changes.** The editors for a draft `schema.json` or `collection.yaml` are gone; the pages show the configuration read-only. `POST /_admin/config/check` stays in the API.
 
 ### Fixed
+
+- **Admin UI: a passkey autofill that started late could undo a password sign-in.** It replaced the session's client, so a password sign-in that had finished first lost its token and every admin call failed, or it cleared the error of one that had failed.
 
 - **MongoDB in the compose files no longer runs out of open files.** Some Docker installs give containers a limit of 1024; MongoDB keeps a file open per collection and index, so provisioning a configuration with many of them crashed it (`connection closed unexpectedly ... EOF`). Every compose file now sets `nofile` to 64000: the project template, the tutorial, the production reference and the development and test stacks. **What to do** if your project already has a `compose.yaml`: add `ulimits: {nofile: {soft: 64000, hard: 64000}}` to its `mongo` service.
 

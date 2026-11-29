@@ -200,6 +200,15 @@ blog__main.posts
 shop__orders.items
 ```
 
+### Upgrading to v0.9.15
+
+The admin UI is redesigned and the admin API gains read-only routes. Nothing to provision and nothing in the configuration to edit; images and clients move to v0.9.15.
+
+1. **Compose files you already have:** add `ulimits: {nofile: {soft: 64000, hard: 64000}}` to the `mongo` service. With the 1024 open files some Docker installs allow, MongoDB can crash.
+2. **Admin UI:** the pages moved to a sidebar and a collection's definition is on its page in *Data*. It no longer has the editors that prepared a configuration change; [`POST /_admin/config/check`](administration/admin/#configuration) still checks one.
+3. **Admin API:** [`GET /_admin/functions/{database}/{name}/source`](administration/admin/#endpoints) lets every caller with the `functions` area, read-only levels included, read the functions' code. [`GET /_admin/config/files`](administration/admin/#configuration) does the same for the configuration files with the `config` area. Check who holds those areas.
+4. **Helm chart and compose files:** their image versions move to v0.9.15.
+
 ### Upgrading to v0.9.14
 
 A security release. Nothing to provision; images and clients move to v0.9.14.
