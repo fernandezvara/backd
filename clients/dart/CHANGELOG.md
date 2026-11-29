@@ -1,3 +1,7 @@
+## 0.9.15
+
+No changes; released on the same version as the `backd` server.
+
 ## 0.9.14
 
 - `auth.verifyEmail(token, password: …)`: the server verifies an account that has a password only with it (a `ValidationError` naming `password` without it, an `AuthenticationError` for a wrong one; the token stays usable).

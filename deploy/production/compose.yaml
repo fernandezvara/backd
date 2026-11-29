@@ -55,6 +55,10 @@ x-backd-environment: &backd-environment
 services:
   mongo:
     image: docker.io/library/mongo:8.2
+    # MongoDB keeps a file open per collection and index, and crashes when it
+    # runs out; some Docker installs give containers only 1024.
+    ulimits:
+      nofile: {soft: 64000, hard: 64000}
     # A single-node replica set (backd refuses standalone servers). With
     # authentication on, a replica set needs a key file, which mongod only
     # accepts when no one else can read it: install a private copy for the

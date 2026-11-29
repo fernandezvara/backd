@@ -72,6 +72,7 @@ export MONGO_URI='mongodb://localhost:27017/?replicaSet=rs0'
 - The member's `host` is the address clients use to reach it: `localhost:27017` for a server on your machine, the service name (such as `mongo:27017`) inside a compose network.
 - `replicaSet=rs0` in `MONGO_URI` names the set. Without it, the driver still discovers the set from the host you give.
 - With authentication, a replica set also needs a key file (`--keyFile`), even with one node. The [production reference](production/docker-compose/#mongodb-with-authentication-and-tls) shows how.
+- MongoDB keeps a file open per collection and index, and crashes when it runs out (`Too many open files` in its log; `backd` sees the connection close). Some Docker installs give containers only 1024: set `nofile` to 64000, with `--ulimit nofile=64000:64000` or `ulimits` in a compose file.
 - `make dev`, `make example` and the test setups start a single-node replica set and initiate it from the container's health check.
 
 ### Upgrading an existing standalone server
@@ -198,6 +199,15 @@ blog___system.api_keys
 blog__main.posts
 shop__orders.items
 ```
+
+### Upgrading to v0.9.15
+
+The admin UI is redesigned and the admin API gains read-only routes. Nothing to provision and nothing in the configuration to edit; images and clients move to v0.9.15.
+
+1. **Compose files you already have:** add `ulimits: {nofile: {soft: 64000, hard: 64000}}` to the `mongo` service. With the 1024 open files some Docker installs allow, MongoDB can crash.
+2. **Admin UI:** the pages moved to a sidebar and a collection's definition is on its page in *Data*. It no longer has the editors that prepared a configuration change; [`POST /_admin/config/check`](administration/admin/#configuration) still checks one.
+3. **Admin API:** [`GET /_admin/functions/{database}/{name}/source`](administration/admin/#endpoints) lets every caller with the `functions` area, read-only levels included, read the functions' code. [`GET /_admin/config/files`](administration/admin/#configuration) does the same for the configuration files with the `config` area. Check who holds those areas.
+4. **Helm chart and compose files:** their image versions move to v0.9.15.
 
 ### Upgrading to v0.9.14
 

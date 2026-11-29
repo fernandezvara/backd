@@ -36,7 +36,7 @@ my-backd-config/
 The `Dockerfile` starts from a released `backd` image and adds the config. `backd config check` runs during the image build, so an invalid config never becomes an image:
 
 ```dockerfile
-FROM ghcr.io/fernandezvara/backd:v0.9.14
+FROM ghcr.io/fernandezvara/backd:v0.9.15
 COPY config /config
 ENV CONFIG_DIR=/config
 RUN ["/backd", "config", "check"]
@@ -51,7 +51,7 @@ Pinning a version isn't trusting one. Each tagged release is published automatic
 - the image is signed with [cosign](https://docs.sigstore.dev/) using GitHub's identity — no keys to manage:
 
 ```sh
-cosign verify ghcr.io/fernandezvara/backd:v0.9.14 \
+cosign verify ghcr.io/fernandezvara/backd:v0.9.15 \
   --certificate-identity-regexp '^https://github.com/fernandezvara/backd/\.github/workflows/release\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -67,6 +67,10 @@ The template's `compose.yaml` already gives you this out of the box — released
 services:
   mongo:
     image: docker.io/library/mongo:8.2
+    # MongoDB keeps a file open per collection and index, and crashes when it
+    # runs out; some Docker installs give containers only 1024.
+    ulimits:
+      nofile: {soft: 64000, hard: 64000}
     command: ["--replSet", "rs0", "--bind_ip_all"]
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status() } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}) } if (!db.hello().isWritablePrimary) quit(1)"]
@@ -107,7 +111,7 @@ on:
     branches: [main]
     tags: ["v*"]
 env:
-  BACKD_VERSION: 0.9.14
+  BACKD_VERSION: 0.9.15
   IMAGE: ghcr.io/my-org/backd-config
 jobs:
   build:

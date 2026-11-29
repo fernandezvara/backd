@@ -19,7 +19,7 @@
 # your editor. The API and the worker are separate services; WORKERS=3 make dev starts three.
 #
 # Images: ghcr.io/fernandezvara/backd-executor:${BACKD_VERSION} (latest by default; pin with
-# BACKD_VERSION=v0.9.14) runs backd, the worker, the executor and egress. It is the executor
+# BACKD_VERSION=v0.9.15) runs backd, the worker, the executor and egress. It is the executor
 # image because it has Deno, which dev mode needs to bundle functions on change; the
 # deployment image (backd, distroless) has none. Do not use this stack for a deployment.
 #
@@ -59,6 +59,10 @@ services:
     # A single-node replica set (backd refuses standalone servers); the health check initiates
     # it on first start and passes once it is the primary.
     command: ["--replSet", "rs0", "--bind_ip_all"]
+    # MongoDB keeps a file open per collection and index, and crashes when it runs out; some
+    # Docker installs give containers only 1024.
+    ulimits:
+      nofile: {soft: 64000, hard: 64000}
     ports:
       - "127.0.0.1:27017:27017"
     volumes:
